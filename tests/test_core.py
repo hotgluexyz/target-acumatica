@@ -12,7 +12,7 @@ import requests
 from hotglue_etl_exceptions import InvalidCredentialsError, InvalidPayloadError
 from hotglue_singer_sdk.exceptions import RetriableAPIError
 
-from target_acumatica.sinks import BillSink
+from target_acumatica.sinks import BillSink, CheckSink
 from target_acumatica.target import TargetAcumatica
 
 CONFIG = {
@@ -118,3 +118,35 @@ def test_branch_header_only_when_configured() -> None:
     """PX-CbApiBranch is sent only when a branch is configured."""
     assert make_sink({"branch": "PRODWHOLE"}).http_headers == {"PX-CbApiBranch": "PRODWHOLE"}
     assert "PX-CbApiBranch" not in make_sink().http_headers
+
+
+def test_check_names_bills_written_earlier_in_the_job() -> None:
+    """A Check line naming a bill by externalId uses the id the Bill sink just wrote."""
+    target = TargetAcumatica(config=CONFIG, validate_config=False)
+    bill_sink = target.add_sink("Bill", {"properties": {}}, None)
+    bill_sink.latest_state = {
+        "bookmarks": {
+            "Bill": [
+                {"success": False, "externalId": "ab-bill"},
+                {"success": True, "externalId": "ab-other", "id": "other-guid"},
+                {"success": True, "externalId": "ab-bill", "id": "bill-guid"},
+            ]
+        }
+    }
+    check_sink = CheckSink(target, "Check", {"properties": {}}, None)
+    bill = {"Type": {"value": {"id": "ADR"}}, "ReferenceNbr": {"value": "006507"}}
+    with mock.patch.object(CheckSink, "request_api") as request_api:
+        request_api.return_value.json.return_value = bill
+        record = check_sink.preprocess_record(
+            {"Details": [{"BillExternalId": "ab-bill", "AmountPaid": 10}]}, {}
+        )
+    assert request_api.call_args.args[:2] == ("GET", "/Bill/bill-guid")
+    assert record["Details"] == [
+        {
+            "AmountPaid": {"value": 10},
+            "DocType": {"value": {"id": "ADR"}},
+            "ReferenceNbr": {"value": "006507"},
+        }
+    ]
+    with pytest.raises(InvalidPayloadError, match="ab-missing is not in Acumatica yet"):
+        check_sink.preprocess_record({"Details": [{"BillExternalId": "ab-missing"}]}, {})

@@ -60,7 +60,9 @@ HTTP calls use `{api_url}/entity/Default/{version}`, where `version` is `endpoin
 |--------|------------------|-----|----------------------------|
 | `Bill` | `Bill` | Bills (Type `INV`) and vendor credits (Type `ADR`, Debit Adj.) | `InventoryID`, `TransactionDescription` |
 | `CashPurchase` | `CashPurchase` | Card spend paid from a cash account, such as a card clearing account (Type `QCK`) | `Inventory`, `TransactionDescription` |
-| `Check` | `Check` | Vendor payments (Type `CHK`). Each line applies the payment to a released bill or credit | `DocType` id, `ReferenceNbr` |
+| `Check` | `Check` | Vendor payments (Type `CHK`), and vendor credits applied to bills (Type `ADR`, named by the credit's `ReferenceNbr`). Each line applies the document to a released bill or credit | `DocType` id, `ReferenceNbr` |
+
+A `Check` line can name its bill or credit by `BillId` (its Acumatica id, such as from an earlier job's Bill snapshot) or `BillExternalId` (the `externalId` of a `Bill` written earlier in the same job) instead of `DocType` and `ReferenceNbr`. The record can name the credit it applies the same way. The sink reads the bill to fill in `DocType` and `ReferenceNbr`, and fails the record when the bill is not in Acumatica yet. Acumatica only offers a bill to a new payment once it is released and has no other unreleased application.
 
 Records without an `id` are created with `PUT`; records with one are updated with `PATCH`. On update, `Type` is dropped, because it cannot change after creation. Each detail line without an `id` takes the id of the existing line it matches, so a re-sync updates lines instead of adding copies. Only the match fields the payload line sets are compared.
 

@@ -25,6 +25,15 @@ This project was generated from the Hotglue target cookiecutter with:
 Settings are defined in `config_jsonschema` on `TargetAcumatica` in `target_acumatica/target.py`.
 For this project (**OAuth2**), config includes: `api_url`, `client_id`, `client_secret`, `refresh_token`, and optional `access_token` / `expires_in`.
 
+Optional settings:
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `endpoint_version` | newest on the instance | `Default` contract version to use, such as `24.200.001`. Pin it so an Acumatica upgrade cannot change field names. |
+| `branch` | the user's default branch | Branch ID sent as the `PX-CbApiBranch` header, so new documents belong to that branch. |
+
+A stored `access_token` is reused while it has more than two minutes left. Acumatica refresh tokens are single-use, so refreshing only when needed keeps other copies of the token valid.
+
 Inspect the live schema:
 
 ```bash
@@ -43,7 +52,7 @@ Local secrets: edit `.secrets/config.json` (shape matches `auth_method` above).
 | **Basic Auth** | `BasicAuthenticator` with `username` / `password` |
 | **API Key** | `ApiAuthenticator` with configurable header name/prefix |
 
-HTTP calls use `{api_url}/entity/Default/{version}`, where `version` is the newest `Default` contract published at `{api_url}/entity`.
+HTTP calls use `{api_url}/entity/Default/{version}`, where `version` is `endpoint_version` when set, else the newest `Default` contract published at `{api_url}/entity`.
 
 ## Sinks
 

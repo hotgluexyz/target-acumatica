@@ -150,3 +150,25 @@ def test_check_names_bills_written_earlier_in_the_job() -> None:
     ]
     with pytest.raises(InvalidPayloadError, match="ab-missing is not in Acumatica yet"):
         check_sink.preprocess_record({"Details": [{"BillExternalId": "ab-missing"}]}, {})
+
+
+@pytest.mark.parametrize(
+    ("check_type", "credit_type", "error"),
+    [("ADR", "ADR", None), ("CHK", "ADR", "Only a Check of Type ADR"), ("ADR", "INV", "Only")],
+)
+def test_only_adr_checks_take_the_credit_number(
+    check_type: str, credit_type: str, error: str | None
+) -> None:
+    """A credit application is numbered after its credit; no other Check takes a bill's number."""
+    target = TargetAcumatica(config=CONFIG, validate_config=False)
+    check_sink = CheckSink(target, "Check", {"properties": {}}, None)
+    credit = {"Type": {"value": {"id": credit_type}}, "ReferenceNbr": {"value": "006507"}}
+    record = {"Type": {"id": check_type}, "BillId": "credit-guid", "Details": []}
+    with mock.patch.object(CheckSink, "request_api") as request_api:
+        request_api.return_value.json.return_value = credit
+        if error:
+            with pytest.raises(InvalidPayloadError, match=error):
+                check_sink.preprocess_record(record, {})
+            return
+        record = check_sink.preprocess_record(record, {})
+    assert record["ReferenceNbr"] == {"value": "006507"}

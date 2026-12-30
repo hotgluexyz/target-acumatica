@@ -105,6 +105,13 @@ class CheckSink(DocumentSink):
             record.pop("BillId", None), record.pop("BillExternalId", None)
         )
         if reference:
+            # A debit adjustment applied to bills is a Check of Type ADR identified by the
+            # adjustment's own number. Any other Check has its own system-assigned number.
+            if (record.get("Type") or {}).get("id") != "ADR" or reference["DocType"].get(
+                "id"
+            ) != "ADR":
+                msg = "Only a Check of Type ADR can name the debit adjustment it applies"
+                raise InvalidPayloadError(msg)
             record["ReferenceNbr"] = reference["ReferenceNbr"]
         for line in record.get("Details") or []:
             reference = self._bill_reference(

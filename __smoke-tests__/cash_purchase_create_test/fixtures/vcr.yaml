@@ -1,0 +1,71 @@
+interactions:
+- request:
+    body: '{"Type": {"value": {"id": "QCK", "description": "-Fallback-scrubbed-VTCyzeHAFpqnC"}},
+      "Vendor": {"value": "-Fallback-scrubbed-yXoircaC"}, "CashAccount": {"value":
+      "20500"}, "PaymentMethod": {"value": "-Fallback-scrubbed-CayLqmYx"}, "PaymentRef":
+      {"value": "-Fallback-scrubbed-PdUzSSJwgmyb"}, "Date": {"value": "2026-12-30"},
+      "Description": {"value": "-Fallback-scrubbed-DCpgmIerrFChuKEdCRrPE"}, "Hold":
+      {"value": true}, "Details": [{"Branch": {"value": "-Fallback-scrubbed-EumWxqrhT"},
+      "Account": {"value": "63200"}, "Subaccount": {"value": "000000"}, "TransactionDescription":
+      {"value": "-Fallback-scrubbed-QTdNpjBawuau"}, "ExtCost": {"value": 42.0}, "Quantity":
+      {"value": 1}}]}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '679'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+    method: PUT
+    uri: http://54.198.96.63/Acumatica_Sandbox/entity/Default/26.200.001/CashPurchase?%24expand=Details
+  response:
+    body:
+      string: '{"id": "d57c8f62-a104-f211-bb98-0effdb36062b", "rowNumber": 1, "note":
+        {"value": ""}, "Balance": {"value": 42.0}, "CashAccount": {"value": "20500"},
+        "CashDiscountTaken": {"value": 0}, "Currency": {"value": "USD"}, "CuryViewState":
+        {"value": false}, "Date": {"value": "2026-12-30"}, "DepositAfter": {}, "Description":
+        {"value": "-Fallback-scrubbed-DCpgmIerrFChuKEdCRrPE"}, "Details": [{"id":
+        "da7c8f62-a104-f211-bb98-0effdb36062b", "rowNumber": 1, "note": {"value":
+        ""}, "Account": {"value": "63200"}, "Branch": {"value": "-Fallback-scrubbed-EumWxqrhT"},
+        "DeferralCode": {}, "Description": {"value": "-Fallback-scrubbed-kNYTAm"},
+        "ExtCost": {"value": 42.0}, "Inventory": {}, "LineNbr": {"value": 1}, "NonBillable":
+        {"value": false}, "Project": {"value": "X"}, "Quantity": {"value": 1.0}, "Subaccount":
+        {"value": "000000"}, "TaxCategory": {}, "TermEndDate": {}, "TermStartDate":
+        {}, "TransactionDescription": {"value": "-Fallback-scrubbed-QTdNpjBawuau"},
+        "custom": {}, "_links": {"files:put": "-Fallback-scrubbed-JzAMsOVtLWHFHYmnBgbHQbGPlBcBiSMjKBBtEpjENpxNPmmbCjFRJFjjkvYrTjiqTrwzCUcVtIzsTbcJAAqeogXhNWKnfWWilvLuegcOSdFoBgzXZOuDIzcSTAXBMQaNQXaUtExwTIshJYc"}}],
+        "DetailTotal": {"value": 42.0}, "FinanceCharges": {"value": 0.0}, "Hold":
+        {"value": true}, "Location": {"value": "-Fallback-scrubbed-pzsj"}, "PaymentAmount":
+        {"value": 42.0}, "PaymentMethod": {"value": "-Fallback-scrubbed-CayLqmYx"},
+        "PaymentRef": {"value": "-Fallback-scrubbed-PdUzSSJwgmyb"}, "PostPeriod":
+        {"value": "122026"}, "Project": {"value": "X"}, "ReferenceNbr": {"value":
+        "003351"}, "RoundingDiff": {"value": 0}, "Status": {"value": {"id": "H", "description":
+        "-Fallback-scrubbed-mrmbqQD"}}, "TaxAmount": {"value": 0}, "TaxTotal": {"value":
+        0.0}, "Type": {"value": {"id": "QCK", "description": "-Fallback-scrubbed-VTCyzeHAFpqnC"}},
+        "Vendor": {"value": "-Fallback-scrubbed-yXoircaC"}, "WithTax": {"value": 0.0},
+        "custom": {}, "_links": {"files:put": "-Fallback-scrubbed-yajhXbuMTNWxvXJcFoNVxOsTHVybnresUcFZbQBbwiCQGAWLAlgfYybokERpfdRHdyCHWBKrJzPnnUAGTnTlMydfJONCVZRqrgqrmskXZWTlrrGDTjZAOVPgaISmTGxOPvsEWhdexvo",
+        "self": "-Fallback-scrubbed-osHbVpkTxviqBhbgijcOaZMeHgjUsSbriJVdukLDIhvtfrAcbwrfHCczxsteEWCCCcQIhsiDgFPovtcfcMDtfBmTJEFOOq"}}'
+    headers:
+      Cache-Control:
+      - private
+      Content-Type:
+      - application/json; charset=utf-8
+      Date:
+      - Wed, 30 Dec 2026 22:36:04 GMT
+      SessionId:
+      - 6b301b61-bbd4-4a3f-b8ea-6673a7f88534
+      Vary:
+      - Accept-Encoding
+      X-Robots-Tag:
+      - noindex
+      content-length:
+      - '1821'
+    status:
+      code: 200
+      message: OK
+version: 1

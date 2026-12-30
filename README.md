@@ -56,10 +56,15 @@ HTTP calls use `{api_url}/entity/Default/{version}`, where `version` is `endpoin
 
 ## Sinks
 
-Sinks are declared at scaffold time as `StreamName | record` or `StreamName | batch`, comma-separated.
+| Stream | Acumatica entity | Use | Lines matched on update by |
+|--------|------------------|-----|----------------------------|
+| `Bill` | `Bill` | Bills (Type `INV`) and vendor credits (Type `ADR`, Debit Adj.) | `InventoryID`, `TransactionDescription` |
+| `CashPurchase` | `CashPurchase` | Card spend paid from a cash account, such as a card clearing account (Type `QCK`) | `Inventory`, `TransactionDescription` |
+| `Check` | `Check` | Vendor payments (Type `CHK`). Each line applies the payment to a released bill or credit | `DocType` id, `ReferenceNbr` |
 
-Generated with: `Fallback | record`
-**Fallback mode:** `FallbackSink` in `sinks.py` handles any stream dynamically (`name` / `endpoint` from `stream_name`). `target.py` sets `default_sink_class = FallbackSink` and leaves `SINK_TYPES` empty.
+Records without an `id` are created with `PUT`; records with one are updated with `PATCH`. On update, `Type` is dropped, because it cannot change after creation. Each detail line without an `id` takes the id of the existing line it matches, so a re-sync updates lines instead of adding copies. Only the match fields the payload line sets are compared.
+
+Any other stream goes to `FallbackSink`, which writes to the Acumatica entity with the stream's name and has no update handling.
 
 Shared HTTP behavior lives in `client.py` (`AcumaticaRecordSink` / `AcumaticaBatchSink` as generated).
 

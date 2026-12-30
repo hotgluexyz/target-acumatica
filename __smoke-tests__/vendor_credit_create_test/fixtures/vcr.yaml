@@ -1,0 +1,70 @@
+interactions:
+- request:
+    body: '{"Type": {"value": {"id": "ADR", "description": "-Fallback-scrubbed-sWdMlvgiwR"}},
+      "Vendor": {"value": "-Fallback-scrubbed-yXoircaC"}, "VendorRef": {"value": "-Fallback-scrubbed-iuRoVPGMlVeqdOycq"},
+      "Date": {"value": "2026-12-30"}, "Description": {"value": "-Fallback-scrubbed-qWyrEfSYUswfUkNpPDMHVjec"},
+      "Hold": {"value": true}, "Details": [{"Branch": {"value": "-Fallback-scrubbed-EumWxqrhT"},
+      "Account": {"value": "62400"}, "Subaccount": {"value": "000000"}, "TransactionDescription":
+      {"value": "-Fallback-scrubbed-KVAwRcSPWgulOARzy"}, "ExtendedCost": {"value":
+      12.5}}]}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '573'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+    method: PUT
+    uri: http://54.198.96.63/Acumatica_Sandbox/entity/Default/26.200.001/Bill?%24expand=Details
+  response:
+    body:
+      string: '{"id": "cc7c8f62-a104-f211-bb98-0effdb36062b", "rowNumber": 1, "note":
+        {"value": ""}, "Amount": {"value": 12.5}, "ApprovedForPayment": {"value":
+        false}, "Balance": {"value": 12.5}, "BranchID": {"value": "-Fallback-scrubbed-EumWxqrhT"},
+        "CashAccount": {"value": "10200"}, "CurrencyID": {"value": "USD"}, "Date":
+        {"value": "2026-12-30"}, "Description": {"value": "-Fallback-scrubbed-qWyrEfSYUswfUkNpPDMHVjec"},
+        "Details": [{"id": "ce7c8f62-a104-f211-bb98-0effdb36062b", "rowNumber": 1,
+        "note": {"value": ""}, "Account": {"value": "62400"}, "Amount": {"value":
+        12.5}, "Branch": {"value": "-Fallback-scrubbed-EumWxqrhT"}, "CalculateDiscountsOnImport":
+        {}, "Description": {"value": "-Fallback-scrubbed-EcAjRHfOsOdHwk"}, "ExtendedCost":
+        {"value": 12.5}, "InventoryID": {}, "LCLineNbr": {}, "LCNbr": {}, "LCType":
+        {}, "NonBillable": {"value": false}, "POLine": {}, "POOrderNbr": {}, "POOrderType":
+        {}, "POReceiptLine": {}, "POReceiptNbr": {}, "POReceiptType": {}, "Project":
+        {"value": "X"}, "ProjectTask": {}, "Qty": {"value": 0.0}, "Subaccount": {"value":
+        "000000"}, "TaxCategory": {}, "TransactionDescription": {"value": "-Fallback-scrubbed-KVAwRcSPWgulOARzy"},
+        "UnitCost": {"value": 0.0}, "UOM": {}, "custom": {}, "_links": {"files:put":
+        "-Fallback-scrubbed-WwMpLVnQrlbfrbolUarQOCADxCpFWRinYBbEyAwIIjootZfWzPYkePXLXbuaSsGOjksLQAYZDVXdzlQGqWKqhfRqnsNkksKBIQicFkgwNZaeMQyoDwvGwpNlvszVwcnzgfgmzVSWYCDd"}}],
+        "DueDate": {}, "Hold": {"value": true}, "IsTaxValid": {"value": false}, "LastModifiedDateTime":
+        {"value": "2026-12-30T22:36:01.017+00:00"}, "LocationID": {"value": "-Fallback-scrubbed-pzsj"},
+        "PostPeriod": {"value": "122026"}, "Project": {"value": "X"}, "ReferenceNbr":
+        {"value": "006505"}, "Status": {"value": {"id": "H", "description": "-Fallback-scrubbed-mrmbqQD"}},
+        "TaxTotal": {"value": 0.0}, "Terms": {}, "Type": {"value": {"id": "ADR", "description":
+        "-Fallback-scrubbed-sWdMlvgiwR"}}, "Vendor": {"value": "-Fallback-scrubbed-yXoircaC"},
+        "VendorRef": {"value": "-Fallback-scrubbed-iuRoVPGMlVeqdOycq"}, "custom":
+        {}, "_links": {"files:put": "-Fallback-scrubbed-iGBKggEeAvameYQYLDfhClHAzBvVVCuCMrOcHrILWMaoiqXczKfCIJfSrEcMcEMwVzOIvykAWHlBEtpWBRcttmdgQIkvjcYPHRihXPqankxbQYvtFnKavgyNqiSuhaGCiVDBKZub",
+        "self": "-Fallback-scrubbed-kIcOXTwtihKJPZTPAnBLKsnUwzYgSVPRVWAHCyTNIStQzzFYWZbJjCTtwsAoOtaPlmUTdVmskPDDLCSIzzSrTG"}}'
+    headers:
+      Cache-Control:
+      - private
+      Content-Type:
+      - application/json; charset=utf-8
+      Date:
+      - Wed, 30 Dec 2026 22:36:01 GMT
+      SessionId:
+      - 6b301b61-bbd4-4a3f-b8ea-6673a7f88534
+      Vary:
+      - Accept-Encoding
+      X-Robots-Tag:
+      - noindex
+      content-length:
+      - '1937'
+    status:
+      code: 200
+      message: OK
+version: 1

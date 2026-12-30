@@ -32,7 +32,7 @@ Optional settings:
 | `endpoint_version` | newest on the instance | `Default` contract version to use, such as `24.200.001`. Pin it so an Acumatica upgrade cannot change field names. |
 | `branch` | the user's default branch | Branch ID sent as the `PX-CbApiBranch` header, so new documents belong to that branch. |
 
-A stored `access_token` is reused while it has more than two minutes left. Acumatica refresh tokens are single-use, so refreshing only when needed keeps other copies of the token valid.
+A stored `access_token` is reused while it has more than two minutes left, so a run refreshes only when the token is about to expire. Acumatica refresh tokens are single-use: when any holder of a shared refresh token refreshes, every other copy stops working. Reusing the access token only delays that rotation, so save the new tokens back wherever the old ones came from.
 
 Inspect the live schema:
 

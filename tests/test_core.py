@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import time
 from unittest import mock
 
 import pytest
@@ -99,6 +100,18 @@ def test_configured_endpoint_version_skips_lookup() -> None:
         sink = make_sink({"endpoint_version": "24.200.001"})
         assert sink.base_url == "http://acumatica.test/Site/entity/Default/24.200.001"
     get.assert_not_called()
+
+
+@pytest.mark.parametrize(("seconds_left", "refreshes"), [(3600, False), (60, True)])
+def test_stored_access_token_is_reused_until_near_expiry(
+    seconds_left: int, *, refreshes: bool
+) -> None:
+    """A fresh run must not rotate the single-use refresh token while the token is valid."""
+    sink = make_sink({"expires_in": int(time.time()) + seconds_left})
+    with mock.patch.object(type(sink.authenticator), "update_access_token") as refresh:
+        headers = sink.authenticator.auth_headers
+    assert refresh.called is refreshes
+    assert headers == {"Authorization": "Bearer access"}
 
 
 def test_branch_header_only_when_configured() -> None:

@@ -1,0 +1,9 @@
+{
+    "api_url": "http://54.198.96.63/Acumatica_Sandbox",
+    "client_id": "B22***",
+    "client_secret": "RTN***",
+    "refresh_token": "ULI***",
+    "access_token": "8gN***",
+    "expires_in": 4102444800,
+    "endpoint_version": "26.200.001"
+}

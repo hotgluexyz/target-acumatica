@@ -10,14 +10,14 @@ from hotglue_singer_sdk.target_sdk.target import TargetHotglue
 
 from target_acumatica.auth import AcumaticaAuthenticator
 from target_acumatica.client import fetch_default_endpoint_version, instance_url
-from target_acumatica.sinks import BillSink, FallbackSink
+from target_acumatica.sinks import BillSink, CashPurchaseSink, CheckSink, FallbackSink
 
 
 class TargetAcumatica(TargetHotglue):
     """Target for Acumatica."""
 
     name = "target-acumatica"
-    SINK_TYPES = [BillSink]
+    SINK_TYPES = [BillSink, CashPurchaseSink, CheckSink]
 
     config_jsonschema = th.PropertiesList(
         th.Property(
@@ -56,14 +56,31 @@ class TargetAcumatica(TargetHotglue):
             required=False,
             description="Epoch seconds when the access token expires (updated on refresh)",
         ),
+        th.Property(
+            "endpoint_version",
+            th.StringType,
+            required=False,
+            description=(
+                "Default endpoint version to use, such as 24.200.001. "
+                "Defaults to the newest version on the instance"
+            ),
+        ),
+        th.Property(
+            "branch",
+            th.StringType,
+            required=False,
+            description="Branch ID sent as PX-CbApiBranch, the branch new documents belong to",
+        ),
     ).to_dict()
 
     default_sink_class = FallbackSink
 
     @cached_property
     def default_endpoint_version(self) -> str:
-        """Return the latest Default endpoint version, fetched once per target."""
-        return fetch_default_endpoint_version(self.config["api_url"])
+        """Return the configured Default endpoint version, else the newest on the instance."""
+        return self.config.get("endpoint_version") or fetch_default_endpoint_version(
+            self.config["api_url"]
+        )
 
     @classmethod
     def access_token_support(

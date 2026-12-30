@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from hotglue_singer_sdk.helpers._util import utc_now
 from hotglue_singer_sdk.target_sdk.auth import OAuthAuthenticator
 
 if TYPE_CHECKING:
@@ -38,3 +39,20 @@ class AcumaticaAuthenticator(OAuthAuthenticator):
             "client_id": self._config["client_id"],
             "client_secret": self._config["client_secret"],
         }
+
+    def is_token_valid(self) -> bool:
+        """Reuse the stored access token while it has more than two minutes left.
+
+        The SDK treats every token as stale until this process refreshes it. Acumatica
+        refresh tokens are single-use, so that refresh rotates the token on every run and
+        invalidates any other copy of it.
+        """
+        expires_at = self._config.get("expires_in")
+        if (
+            self.last_refreshed is None
+            and self._config.get("access_token")
+            and expires_at
+            and int(expires_at) - int(utc_now().timestamp()) > 120  # noqa: PLR2004
+        ):
+            return True
+        return super().is_token_valid()

@@ -25,6 +25,15 @@ This project was generated from the Hotglue target cookiecutter with:
 Settings are defined in `config_jsonschema` on `TargetAcumatica` in `target_acumatica/target.py`.
 For this project (**OAuth2**), config includes: `api_url`, `client_id`, `client_secret`, `refresh_token`, and optional `access_token` / `expires_in`.
 
+Optional settings:
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `endpoint_version` | newest on the instance | `Default` contract version to use, such as `24.200.001`. Pin it so an Acumatica upgrade cannot change field names. |
+| `branch` | the user's default branch | Branch ID sent as the `PX-CbApiBranch` header, so new documents belong to that branch. |
+
+A stored `access_token` is reused while it has more than two minutes left, so a run refreshes only when the token is about to expire. Acumatica refresh tokens are single-use: when any holder of a shared refresh token refreshes, every other copy stops working. Reusing the access token only delays that rotation, so save the new tokens back wherever the old ones came from.
+
 Inspect the live schema:
 
 ```bash
@@ -43,14 +52,21 @@ Local secrets: edit `.secrets/config.json` (shape matches `auth_method` above).
 | **Basic Auth** | `BasicAuthenticator` with `username` / `password` |
 | **API Key** | `ApiAuthenticator` with configurable header name/prefix |
 
-HTTP calls use `{api_url}/entity/Default/{version}`, where `version` is the newest `Default` contract published at `{api_url}/entity`.
+HTTP calls use `{api_url}/entity/Default/{version}`, where `version` is `endpoint_version` when set, else the newest `Default` contract published at `{api_url}/entity`.
 
 ## Sinks
 
-Sinks are declared at scaffold time as `StreamName | record` or `StreamName | batch`, comma-separated.
+| Stream | Acumatica entity | Use | Lines matched on update by |
+|--------|------------------|-----|----------------------------|
+| `Bill` | `Bill` | Bills (Type `INV`) and vendor credits (Type `ADR`, Debit Adj.) | `InventoryID`, `TransactionDescription` |
+| `CashPurchase` | `CashPurchase` | Card spend paid from a cash account, such as a card clearing account (Type `QCK`) | `Inventory`, `TransactionDescription` |
+| `Check` | `Check` | Vendor payments (Type `CHK`), and vendor credits applied to bills (Type `ADR`, named by the credit's `ReferenceNbr`). Each line applies the document to a released bill or credit | `DocType` id, `ReferenceNbr` |
 
-Generated with: `Fallback | record`
-**Fallback mode:** `FallbackSink` in `sinks.py` handles any stream dynamically (`name` / `endpoint` from `stream_name`). `target.py` sets `default_sink_class = FallbackSink` and leaves `SINK_TYPES` empty.
+A `Check` line can name its bill or credit by `BillId` (its Acumatica id, such as from an earlier job's Bill snapshot) or `BillExternalId` (the `externalId` of a `Bill` written earlier in the same job) instead of `DocType` and `ReferenceNbr`. The record can name the credit it applies the same way. The sink reads the bill to fill in `DocType` and `ReferenceNbr`, and fails the record when the bill is not in Acumatica yet. Acumatica only offers a bill to a new payment once it is released and has no other unreleased application.
+
+Records without an `id` are created with `PUT`; records with one are updated with `PATCH`. On update, `Type` is dropped, because it cannot change after creation. Each detail line without an `id` takes the id of the existing line it matches, so a re-sync updates lines instead of adding copies. Only the match fields the payload line sets are compared.
+
+Any other stream goes to `FallbackSink`, which writes to the Acumatica entity with the stream's name and has no update handling.
 
 Shared HTTP behavior lives in `client.py` (`AcumaticaRecordSink` / `AcumaticaBatchSink` as generated).
 

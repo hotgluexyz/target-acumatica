@@ -1,0 +1,112 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: http://54.198.96.63/Acumatica_Sandbox/entity/Default/26.200.001/Check/c206cb20-a104-f211-bb98-0effdb36062b?%24expand=Details
+  response:
+    body:
+      string: '{"id": "c206cb20-a104-f211-bb98-0effdb36062b", "rowNumber": 1, "note":
+        {"value": ""}, "ApplicationDate": {"value": "2026-12-30"}, "CashAccount":
+        {"value": "10200"}, "CurrencyID": {"value": "USD"}, "Description": {"value":
+        "-Fallback-scrubbed-AyWmLPHZLtUDRVzOsUxTfBIiJqYhVHvb"}, "Details": [{"id":
+        "c606cb20-a104-f211-bb98-0effdb36062b", "rowNumber": 1, "note": {"value":
+        ""}, "AmountPaid": {"value": 100.0}, "Balance": {"value": 20.0}, "CashDiscountBalance":
+        {"value": 0.0}, "DocLineNbr": {"value": "0"}, "DocType": {"value": {"id":
+        "INV", "description": "Bill"}}, "ReferenceNbr": {"value": "006503"}, "custom":
+        {}, "_links": {"files:put": "-Fallback-scrubbed-WxHIQUPwvWxWhXioGbpMUFJyifaHmGJtNGGUZmaNHgJMsQoRYCvmqBVYtFnhrGaaRhoaYpAtYJAsrXHbWlYNIRJFVaKTbyoTYFYGrWblQnAfTUMktlMPvNPCuBOXPkDQUqYVPtVKZTv"}}],
+        "Hold": {"value": true}, "LastModifiedDateTime": {"value": "2026-12-30T22:34:54.38+00:00"},
+        "PaymentAmount": {"value": 100.0}, "PaymentMethod": {"value": "-Fallback-scrubbed-CGKeq"},
+        "PaymentRef": {}, "ReferenceNbr": {"value": "003350"}, "Status": {"value":
+        {"id": "H", "description": "-Fallback-scrubbed-mrmbqQD"}}, "Type": {"value":
+        {"id": "CHK", "description": "-Fallback-scrubbed-KgEAaiQ"}}, "UnappliedBalance":
+        {"value": 0.0}, "Vendor": {"value": "-Fallback-scrubbed-yXoircaC"}, "custom":
+        {}, "_links": {"files:put": "-Fallback-scrubbed-TWafnWqIHzwqJtqJJiaZrWmzjvJCdIDHTWkeWSxvwHbqHyrawooGISTZHbfraoVZgJvqMtpwgGtkBGHBUvCilKrxGvmzoksPVsLJNurtlPEwQiPqUzQjngVBAFSLeOCSzqdjNXYj",
+        "self": "-Fallback-scrubbed-odyUTAZjJpSiPndudcGblAQCdMZdNiHLYWWxUQmYQdHSTdGWkwBgJezYLMFRtIxPYgcxZEWaTASKRmthRBGiBts"}}'
+    headers:
+      Cache-Control:
+      - private
+      Content-Type:
+      - application/json; charset=utf-8
+      Date:
+      - Wed, 30 Dec 2026 22:36:12 GMT
+      SessionId:
+      - 6b301b61-bbd4-4a3f-b8ea-6673a7f88534
+      Vary:
+      - Accept-Encoding
+      X-Robots-Tag:
+      - noindex
+      content-length:
+      - '1371'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"id": "c206cb20-a104-f211-bb98-0effdb36062b", "Vendor": {"value": "-Fallback-scrubbed-yXoircaC"},
+      "CashAccount": {"value": "10200"}, "PaymentMethod": {"value": "-Fallback-scrubbed-CGKeq"},
+      "PaymentRef": {"value": "-Fallback-scrubbed-iLQeLpPW"}, "ApplicationDate": {"value":
+      "2026-12-30"}, "PaymentAmount": {"value": 90.0}, "Description": {"value": "-Fallback-scrubbed-EBCwTUvHuSmbuzQYfFMxurpJm"},
+      "Hold": {"value": true}, "Details": [{"DocType": {"value": {"id": "INV"}}, "ReferenceNbr":
+      {"value": "006503"}, "AmountPaid": {"value": 90.0}, "id": "c606cb20-a104-f211-bb98-0effdb36062b"}]}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '588'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+    method: PATCH
+    uri: http://54.198.96.63/Acumatica_Sandbox/entity/Default/26.200.001/Check?%24expand=Details
+  response:
+    body:
+      string: '{"id": "c206cb20-a104-f211-bb98-0effdb36062b", "rowNumber": 1, "note":
+        {"value": ""}, "ApplicationDate": {"value": "2026-12-30"}, "CashAccount":
+        {"value": "10200"}, "CurrencyID": {"value": "USD"}, "Description": {"value":
+        "-Fallback-scrubbed-EBCwTUvHuSmbuzQYfFMxurpJm"}, "Details": [{"id": "c606cb20-a104-f211-bb98-0effdb36062b",
+        "rowNumber": 1, "note": null, "AmountPaid": {"value": 90.0}, "Balance": {"value":
+        30.0}, "CashDiscountBalance": {"value": 0.0}, "DocLineNbr": {"value": "0"},
+        "DocType": {"value": {"id": "INV", "description": "Bill"}}, "ReferenceNbr":
+        {"value": "006503"}, "custom": {}, "_links": {"files:put": "-Fallback-scrubbed-WxHIQUPwvWxWhXioGbpMUFJyifaHmGJtNGGUZmaNHgJMsQoRYCvmqBVYtFnhrGaaRhoaYpAtYJAsrXHbWlYNIRJFVaKTbyoTYFYGrWblQnAfTUMktlMPvNPCuBOXPkDQUqYVPtVKZTv"}}],
+        "Hold": {"value": true}, "LastModifiedDateTime": {"value": "2026-12-30T22:36:12.75+00:00"},
+        "PaymentAmount": {"value": 90.0}, "PaymentMethod": {"value": "-Fallback-scrubbed-CGKeq"},
+        "PaymentRef": {}, "ReferenceNbr": {"value": "003350"}, "Status": {"value":
+        {"id": "H", "description": "-Fallback-scrubbed-mrmbqQD"}}, "Type": {"value":
+        {"id": "CHK", "description": "-Fallback-scrubbed-KgEAaiQ"}}, "UnappliedBalance":
+        {"value": 0.0}, "Vendor": {"value": "-Fallback-scrubbed-yXoircaC"}, "custom":
+        {}, "_links": {"files:put": "-Fallback-scrubbed-TWafnWqIHzwqJtqJJiaZrWmzjvJCdIDHTWkeWSxvwHbqHyrawooGISTZHbfraoVZgJvqMtpwgGtkBGHBUvCilKrxGvmzoksPVsLJNurtlPEwQiPqUzQjngVBAFSLeOCSzqdjNXYj",
+        "self": "-Fallback-scrubbed-odyUTAZjJpSiPndudcGblAQCdMZdNiHLYWWxUQmYQdHSTdGWkwBgJezYLMFRtIxPYgcxZEWaTASKRmthRBGiBts"}}'
+    headers:
+      Cache-Control:
+      - private
+      Content-Type:
+      - application/json; charset=utf-8
+      Date:
+      - Wed, 30 Dec 2026 22:36:12 GMT
+      SessionId:
+      - 6b301b61-bbd4-4a3f-b8ea-6673a7f88534
+      Vary:
+      - Accept-Encoding
+      X-Robots-Tag:
+      - noindex
+      content-length:
+      - '1348'
+    status:
+      code: 200
+      message: OK
+version: 1

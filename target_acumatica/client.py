@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 import requests
+from hotglue_etl_exceptions import InvalidCredentialsError, InvalidPayloadError
+from hotglue_singer_sdk.exceptions import RetriableAPIError
 from hotglue_singer_sdk.target_sdk.client import HotglueBaseSink, HotglueSink
 
 
@@ -162,6 +164,43 @@ def fetch_default_endpoint_version(api_url: str) -> str:
     return max(versions, key=_version_key)
 
 
+def _field_errors(value: Any, path: str = "") -> list[str]:
+    """Collect the ``error`` Acumatica sets on each invalid field of a returned entity."""
+    errors = []
+    if isinstance(value, dict):
+        error = value.get("error")
+        if isinstance(error, str) and path:
+            errors.append(f"{path}: {error.removeprefix('Error: ')}")
+        for key, item in value.items():
+            if key != "error":
+                errors.extend(_field_errors(item, f"{path}.{key}" if path else key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            errors.extend(_field_errors(item, f"{path}[{index}]"))
+    return errors
+
+
+def error_message(response: requests.Response) -> str:
+    """Return a readable message for a failed Acumatica response."""
+    prefix = f"Acumatica returned {response.status_code} for {response.request.method} "
+    prefix += response.url.split("/entity/", 1)[-1].split("?", 1)[0]
+    try:
+        body = response.json()
+    except ValueError:
+        return f"{prefix}: {response.text[:1000]}"
+    if not isinstance(body, dict):
+        return f"{prefix}: {response.text[:1000]}"
+    details = _field_errors(body)
+    if not details and isinstance(body.get("error"), str):
+        details.append(body["error"].removeprefix("Error: "))
+    details.extend(
+        message for messages in (body.get("modelState") or {}).values() for message in messages
+    )
+    if not details:
+        details.append(body.get("exceptionMessage") or body.get("message") or response.text[:1000])
+    return f"{prefix}: {'; '.join(details)}"
+
+
 class AcumaticaSink(HotglueBaseSink):
     """Acumatica Base target sink class for sinks."""
 
@@ -185,6 +224,25 @@ class AcumaticaSink(HotglueBaseSink):
         root = instance_url(self.config["api_url"])
         version = self._target.default_endpoint_version
         return f"{root}/entity/Default/{version}"
+
+    @property
+    def http_headers(self) -> dict[str, str]:
+        """Send the configured branch so new documents are created in it."""
+        headers = {}
+        if self.config.get("branch"):
+            headers["PX-CbApiBranch"] = self.config["branch"]
+        return headers
+
+    def validate_response(self, response: requests.Response) -> None:
+        """Classify failures and surface the field errors Acumatica returns."""
+        if response.status_code < 400:  # noqa: PLR2004
+            return
+        message = error_message(response)
+        if response.status_code in (401, 403):
+            raise InvalidCredentialsError(message)
+        if response.status_code == 429 or response.status_code >= 500:  # noqa: PLR2004
+            raise RetriableAPIError(message, response)
+        raise InvalidPayloadError(message)
 
 
 class AcumaticaRecordSink(AcumaticaSink, HotglueSink):

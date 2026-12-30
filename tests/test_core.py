@@ -1,36 +1,107 @@
 # Copyright (c) 2026 Hotglue
-"""Tests standard target features using the built-in SDK tests library."""
+"""Tests for target-acumatica request handling."""
 
 from __future__ import annotations
 
-from typing import Any
+import json
+from unittest import mock
 
 import pytest
-from hotglue_singer_sdk.testing import get_target_test_class
+import requests
+from hotglue_etl_exceptions import InvalidCredentialsError, InvalidPayloadError
+from hotglue_singer_sdk.exceptions import RetriableAPIError
 
+from target_acumatica.sinks import BillSink
 from target_acumatica.target import TargetAcumatica
 
-SAMPLE_CONFIG: dict[str, Any] = {}
+CONFIG = {
+    "api_url": "http://acumatica.test/Site/",
+    "client_id": "client",
+    "client_secret": "secret",
+    "refresh_token": "refresh",
+    "access_token": "access",
+    "expires_in": 4102444800,
+}
+
+# Trimmed from a real 422 for PUT /Bill with an unknown vendor.
+UNKNOWN_VENDOR_BODY = {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "error": "Error: The provided value 'NOSUCHVENDOR' does not match the required input mask.",
+    "Type": {"value": "Bill"},
+    "Vendor": {
+        "value": "NOSUCHVENDOR",
+        "error": "Error: The provided value 'NOSUCHVENDOR' does not match the required input mask.",
+    },
+    "Details": [{"Account": {"value": "99999", "error": "Account '99999' cannot be found."}}],
+}
 
 
-# Run standard built-in target tests from the SDK:
-StandardTargetTests = get_target_test_class(
-    target_class=TargetAcumatica,
-    config=SAMPLE_CONFIG,
+def make_sink(config: dict | None = None) -> BillSink:
+    """Build a Bill sink for the given config overrides."""
+    target = TargetAcumatica(config={**CONFIG, **(config or {})}, validate_config=False)
+    return BillSink(target, "Bill", {"properties": {}}, None)
+
+
+def make_response(status: int, body: object) -> requests.Response:
+    """Build a failed response for a Bill PUT."""
+    response = requests.Response()
+    response.status_code = status
+    response._content = (  # noqa: SLF001
+        json.dumps(body).encode() if not isinstance(body, str) else body.encode()
+    )
+    response.url = "http://acumatica.test/Site/entity/Default/26.200.001/Bill?$expand=Details"
+    response.request = requests.Request("PUT", response.url).prepare()
+    return response
+
+
+def test_validation_errors_name_each_field() -> None:
+    """A 422 lists each invalid field with Acumatica's message."""
+    with pytest.raises(InvalidPayloadError) as error:
+        make_sink().validate_response(make_response(422, UNKNOWN_VENDOR_BODY))
+    assert str(error.value) == (
+        "Acumatica returned 422 for PUT Default/26.200.001/Bill: "
+        "Vendor: The provided value 'NOSUCHVENDOR' does not match the required input mask.; "
+        "Details[0].Account: Account '99999' cannot be found."
+    )
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "exception", "detail"),
+    [
+        (401, "", InvalidCredentialsError, "401 for PUT"),
+        (
+            400,
+            {"message": "The request is invalid.", "modelState": {"": ["Bad input"]}},
+            InvalidPayloadError,
+            ": Bad input",
+        ),
+        (404, {"message": "Entity Bills not found"}, InvalidPayloadError, "Entity Bills not found"),
+        (429, "Too many requests", RetriableAPIError, "Too many requests"),
+        (
+            500,
+            {"exceptionMessage": "The document is out of balance."},
+            RetriableAPIError,
+            "out of balance",
+        ),
+    ],
 )
+def test_failures_are_classified(
+    status: int, body: object, exception: type[Exception], detail: str
+) -> None:
+    """Auth, payload and transient failures raise the matching error."""
+    with pytest.raises(exception, match=detail):
+        make_sink().validate_response(make_response(status, body))
 
 
-class TestTargetAcumatica(StandardTargetTests):  # type: ignore[misc, valid-type] # ty: ignore[unsupported-base]
-    """Standard Target Tests."""
+def test_configured_endpoint_version_skips_lookup() -> None:
+    """A pinned endpoint version is used without asking the instance."""
+    with mock.patch("target_acumatica.client.requests.get") as get:
+        sink = make_sink({"endpoint_version": "24.200.001"})
+        assert sink.base_url == "http://acumatica.test/Site/entity/Default/24.200.001"
+    get.assert_not_called()
 
-    @pytest.fixture(scope="class")
-    def resource(self):  # noqa: ANN201
-        """Generic external resource.
 
-        This fixture is useful for setup and teardown of external resources,
-        such output folders, tables, buckets etc. for use during testing.
-
-        Example usage can be found in the SDK samples test suite:
-        https://github.com/hotgluexyz/HotglueSingerSDK
-        """
-        return "resource"
+def test_branch_header_only_when_configured() -> None:
+    """PX-CbApiBranch is sent only when a branch is configured."""
+    assert make_sink({"branch": "PRODWHOLE"}).http_headers == {"PX-CbApiBranch": "PRODWHOLE"}
+    assert "PX-CbApiBranch" not in make_sink().http_headers

@@ -56,14 +56,31 @@ class TargetAcumatica(TargetHotglue):
             required=False,
             description="Epoch seconds when the access token expires (updated on refresh)",
         ),
+        th.Property(
+            "endpoint_version",
+            th.StringType,
+            required=False,
+            description=(
+                "Default endpoint version to use, such as 24.200.001. "
+                "Defaults to the newest version on the instance"
+            ),
+        ),
+        th.Property(
+            "branch",
+            th.StringType,
+            required=False,
+            description="Branch ID sent as PX-CbApiBranch, the branch new documents belong to",
+        ),
     ).to_dict()
 
     default_sink_class = FallbackSink
 
     @cached_property
     def default_endpoint_version(self) -> str:
-        """Return the latest Default endpoint version, fetched once per target."""
-        return fetch_default_endpoint_version(self.config["api_url"])
+        """Return the configured Default endpoint version, else the newest on the instance."""
+        return self.config.get("endpoint_version") or fetch_default_endpoint_version(
+            self.config["api_url"]
+        )
 
     @classmethod
     def access_token_support(
